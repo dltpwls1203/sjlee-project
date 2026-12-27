@@ -53,4 +53,11 @@ public class MemberApiController {
                     .body(ApiResponse.fail("LOGIN_FAIL", e.getMessage()));
         }
     }
+
+    // 로그아웃
+    @PostMapping("/auth/logout")
+    public ApiResponse<Void> logout(HttpSession session) {
+        session.invalidate();
+        return ApiResponse.success(null);
+    }
 }

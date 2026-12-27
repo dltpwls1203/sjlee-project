@@ -1,0 +1,261 @@
+/* ==============================================================
+   로그인 후 공통 배치: 왼쪽 메뉴, 본문, 카드
+   기본은 모바일이고 1000px 이상에서 왼쪽 메뉴가 생깁니다.
+   ============================================================== */
+
+
+/* ---------- 메뉴 (모바일: 위쪽 한 줄) ---------- */
+
+.sidebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-height: 60px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.sidebar .team,
+.sidebar .nav,
+.account .avatar,
+.account-info {
+  display: none;
+}
+
+.team {
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-bg);
+  line-height: 1.4;
+}
+
+.team-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-text);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.team-name,
+.account-name {
+  font-weight: 500;
+}
+
+.team-size,
+.account-position {
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.nav {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: #3f454b;
+}
+
+.nav a:hover {
+  background: var(--color-bg);
+}
+
+.nav a[aria-current="page"] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-weight: 500;
+}
+
+/* 대시보드 안에서 이동하는 메뉴 */
+.nav .nav-sub {
+  height: 36px;
+  padding-left: 44px;
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+.nav-title {
+  margin: 16px 12px 4px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.nav svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+
+/* ---------- 본문 ---------- */
+
+.content {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+}
+
+.row {
+  display: grid;
+  gap: 12px;
+}
+
+
+/* ---------- 카드 ---------- */
+
+.card {
+  padding: 20px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  scroll-margin-top: 16px;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card-desc {
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.card-head .btn-text {
+  margin: -12px -4px;
+}
+
+
+@media (max-width: 999px) {
+  /* 관리자는 모바일에서도 메뉴를 가로로 보여줌 */
+  .sidebar .nav-mobile {
+    display: flex;
+    flex-direction: row;
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .nav-mobile a {
+    flex: none;
+    height: 40px;
+    white-space: nowrap;
+  }
+
+  .nav-mobile svg,
+  .nav-mobile .nav-sub,
+  .nav-mobile .nav-title {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .content {
+    gap: 16px;
+    padding: 24px 20px 40px;
+  }
+
+  .row {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 24px;
+    height: 100vh;
+    padding: 24px 16px;
+    overflow-y: auto;
+    border-right: 1px solid var(--color-line);
+    border-bottom: 0;
+  }
+
+  .sidebar .logo {
+    padding: 0 8px;
+  }
+
+  .sidebar .team,
+  .sidebar .nav {
+    display: flex;
+  }
+
+  .account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding: 16px 8px 0;
+    border-top: 1px solid var(--color-line-soft);
+    line-height: 1.4;
+  }
+
+  .account .avatar {
+    display: grid;
+  }
+
+  .account-info {
+    display: block;
+    flex: 1;
+  }
+
+  .content {
+    padding: 28px 32px 48px;
+  }
+
+  .card {
+    padding: 24px;
+  }
+}

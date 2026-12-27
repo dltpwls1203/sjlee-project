@@ -8,9 +8,9 @@ function initPlayerList() {
  * Main
  * ===================== */
 
-async function loadPlayerList(page = 0, keyword = "") {
+async function loadPlayerList(page = 0, playerName = "") {
     try {
-        const result = await fetchPlayerList(page, keyword);
+        const result = await fetchPlayerList(page, playerName);
 
         if (!result.success) {
             showError(result.error?.message || "선수 목록을 불러오지 못했습니다.");
@@ -18,7 +18,7 @@ async function loadPlayerList(page = 0, keyword = "") {
         }
 
         renderPlayerList(result.data.content, result.data.page, result.data.size);
-        renderPagination(result.data, (nextPage) => loadPlayerList(nextPage, keyword));
+        renderPagination(result.data, (nextPage) => loadPlayerList(nextPage, playerName));
 
     } catch (err) {
         console.error(err);
@@ -29,13 +29,13 @@ async function loadPlayerList(page = 0, keyword = "") {
 /* =====================
  * 선수 목록 API
  * ===================== */
-async function fetchPlayerList(page = 0, keyword = "") {
+async function fetchPlayerList(page = 0, playerName = "") {
     const params = new URLSearchParams();
     params.append("page", page);
     params.append("size", 10);
 
-    if (keyword) {
-        params.append("keyword", keyword);
+    if (playerName) {
+        params.append("playerName", playerName);
     }
 
     const response = await fetch(`/api/players?${params.toString()}`, {
@@ -60,8 +60,8 @@ function renderPlayerList(players, page, size) {
 
     if (!players || players.length === 0) {
         tbody.innerHTML = `
-            <tr>m
-                <td colspan="7" class="text-center">등록된 선수가 없습니다.</td>
+            <tr>
+                <td colspan="7" class="cell-center">등록된 선수가 없습니다.</td>
             </tr>
         `;
         return;
@@ -84,12 +84,12 @@ function createPlayerRow(player, index, page, size) {
             <td>${player.position ?? "-"}</td>
             <td>${player.backNumber ?? "-"}</td>
             <td>${player.attendCount ?? 0}</td>
-            <td class="text-center">
+            <td>
                 <button type="button"
-                        class="btn btn-sm btn-outline-primary"
+                        class="btn btn-soft btn-small"
                         title="선수 상세"
                         onclick="goToPlayerDetail(${player.playerId})">
-                    <i class="fas fa-edit"></i> 상세
+                    상세
                 </button>
             </td>
         </tr>
@@ -100,8 +100,8 @@ function createPlayerRow(player, index, page, size) {
  * 검색
  * ===================== */
 function searchPlayers() {
-    const keyword = document.getElementById("keyword")?.value ?? "";
-    loadPlayerList(0, keyword);
+    const playerName = document.getElementById("playerName")?.value ?? "";
+    loadPlayerList(0, playerName);
 }
 
 /* =====================

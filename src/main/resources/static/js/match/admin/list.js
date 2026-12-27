@@ -126,7 +126,7 @@ function renderMatchList(matches, page, size) {
     if (!matches || matches.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center">등록된 경기가 없습니다.</td>
+                <td colspan="8" class="cell-center">등록된 경기가 없습니다.</td>
             </tr>
         `;
         return;
@@ -144,17 +144,17 @@ function createMatchRow(match, index, page, size) {
         <tr>
             <td>${rowNumber}</td>
             <td>${formatDateWithDay(match.matchAt)}</td>
-            <td>${match.groundName} (${match.playersPerTeam} vs ${match.playersPerTeam})</td>
+            <td>${renderGround(match.groundName, match.playersPerTeam)}</td>
             <td>${renderOpponentName(match.opponentTeamName, match.matchType)}</td>
             <td>${renderResult(match.result, match.matchType, match.ourScore, match.opponentScore)}</td>
             <td>${renderStatus(match.status)}</td>
             <td>${match.attendanceCount}</td>
-            <td class="text-center">
+            <td>
                 <button type="button"
-                        class="btn btn-sm btn-outline-primary"
+                        class="btn btn-soft btn-small"
                         title="상세보기"
                         onclick="goToMatchDetail(${match.matchId})">
-                    <i class="fas fa-search">상세</i>
+                    상세
                 </button>
             </td>
         </tr>
@@ -193,16 +193,16 @@ function showError(message) {
 function renderResult(result, matchType, ourScore, opponentScore) {
 
     if (matchType === 'INTERNAL') {
-        return `<span class="badge bg-info">자체전</span>`;
+        return `<span class="badge">자체전</span>`;
     }
 
     const map = {
-        WIN:  `<span class="badge bg-success">승</span>`,
-        DRAW: `<span class="badge bg-warning">무</span>`,
-        LOSE: `<span class="badge bg-danger">패</span>`
+        WIN:  `<span class="badge badge-win">승</span>`,
+        DRAW: `<span class="badge badge-draw">무</span>`,
+        LOSE: `<span class="badge badge-lose">패</span>`
     };
 
-    const resultText = map[result] ?? `<span class="badge bg-secondary">-</span>`;
+    const resultText = map[result] ?? `<span class="badge">-</span>`;
 
     if (ourScore == null || opponentScore == null) {
         return resultText;
@@ -244,6 +244,11 @@ function renderOpponentName(name, matchType) {
         return '자체전';
     }
     return name ?? '-';
+}
+
+function renderGround(name, playersPerTeam) {
+    if (!name) return "-";
+    return playersPerTeam ? `${name} (${playersPerTeam} vs ${playersPerTeam})` : name;
 }
 
 function goToMatchDetail(matchId) {

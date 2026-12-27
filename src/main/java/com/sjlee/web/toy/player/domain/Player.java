@@ -64,10 +64,12 @@ public class Player {
         this.useYn = (this.useYn == null) ? "Y" : this.useYn;
     }
 
-    public void update(String playerName, LocalDate birthDate, String position, Integer backNumber) {
+    public void update(String playerName, LocalDate birthDate, String position, Integer backNumber,
+                       LocalDate joinAt) {
         this.name = playerName;
         this.birthDate = birthDate;
         this.position = position;
         this.backNumber = backNumber;
+        this.joinAt = joinAt;
     }
 }

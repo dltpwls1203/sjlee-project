@@ -41,6 +41,7 @@ function bindDetail(data) {
     setValue("birthDate", data.birthDate);
     setValue("position", data.position);
     setValue("backNumber", data.backNumber);
+    setValue("joinAt", data.joinAt);
 
     toggleFormDisabled(true);
 }
@@ -53,8 +54,8 @@ function enableEditMode() {
 
     toggleFormDisabled(false);
 
-    document.getElementById("editBtn").classList.add("d-none");
-    document.getElementById("saveBtn").classList.remove("d-none");
+    document.getElementById("editBtn").hidden = true;
+    document.getElementById("saveBtn").hidden = false;
 
     const listBtn = document.getElementById("listBtn");
 
@@ -71,8 +72,8 @@ async function cancelEdit(e) {
 
     toggleFormDisabled(true);
 
-    document.getElementById("saveBtn").classList.add("d-none");
-    document.getElementById("editBtn").classList.remove("d-none");
+    document.getElementById("saveBtn").hidden = true;
+    document.getElementById("editBtn").hidden = false;
 
     const listBtn = document.getElementById("listBtn");
 
@@ -87,7 +88,8 @@ function toggleFormDisabled(disabled) {
         "name",
         "birthDate",
         "position",
-        "backNumber"
+        "backNumber",
+        "joinAt"
     ].forEach(id => {
 
         const el = document.getElementById(id);
@@ -111,7 +113,8 @@ async function submitUpdate() {
         playerName: getValue("name"),
         birthDate: getValue("birthDate"),
         position: getValue("position"),
-        backNumber: Number(getValue("backNumber"))
+        backNumber: Number(getValue("backNumber")),
+        joinAt: getValue("joinAt") || null
     };
 
     try {
@@ -169,7 +172,7 @@ function setValue(id, value) {
 
     const el = document.getElementById(id);
 
-    if (el && value !== undefined && value !== null) {
-        el.value = value;
+    if (el) {
+        el.value = value ?? "";
     }
 }

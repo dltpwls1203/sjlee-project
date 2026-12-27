@@ -1,9 +1,6 @@
 document.addEventListener("DOMContentLoaded", initMatchDetail);
 
-function initMatchDetail() {
-    loadGrounds();
-    loadOpponentTeams();
-    loadMatchDetail();
+async function initMatchDetail() {
 
     document.getElementById("editBtn")
         .addEventListener("click", enableEditMode);
@@ -16,6 +13,16 @@ function initMatchDetail() {
 
     document.getElementById("attendanceBtn")
         .addEventListener("click", openAttendancePopup);
+
+    document.getElementById("checkAll")
+        .addEventListener("change", (e) => {
+            document.querySelectorAll(".attendance-checkbox")
+                .forEach(cb => { cb.checked = e.target.checked; });
+        });
+
+    // 선택 목록을 먼저 채워야 구장과 상대팀 값이 제대로 선택됨
+    await Promise.allSettled([loadGrounds(), loadOpponentTeams()]);
+    await loadMatchDetail();
 }
 
 /* =====================
@@ -105,8 +112,8 @@ function createOption(value, text) {
 function enableEditMode() {
     toggleFormDisabled(false);
 
-    document.getElementById("editBtn").classList.add("d-none");
-    document.getElementById("saveBtn").classList.remove("d-none");
+    document.getElementById("editBtn").hidden = true;
+    document.getElementById("saveBtn").hidden = false;
 
     const listBtn = document.getElementById("listBtn");
     listBtn.textContent = "취소";
@@ -123,8 +130,8 @@ async function cancelEdit(e) {
 
     toggleFormDisabled(true);
 
-    document.getElementById("saveBtn").classList.add("d-none");
-    document.getElementById("editBtn").classList.remove("d-none");
+    document.getElementById("saveBtn").hidden = true;
+    document.getElementById("editBtn").hidden = false;
 
     const listBtn = document.getElementById("listBtn");
     listBtn.textContent = "목록";
@@ -257,11 +264,7 @@ function setValue(id, value) {
  * ===================== */
 function openAttendancePopup() {
 
-    const modal = new bootstrap.Modal(
-        document.getElementById('attendanceModal')
-    );
-
-    modal.show();
+    document.getElementById("attendanceModal").showModal();
 
     loadAttendance();
 }
@@ -288,11 +291,12 @@ async function loadAttendance() {
 function renderAttendanceList(list) {
 
     const tbody = document.getElementById("attendanceTableBody");
+    document.getElementById("checkAll").checked = false;
 
     if (!list || list.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="3" class="text-center">출석 인원이 없습니다.</td>
+                <td colspan="3" class="cell-center">출석 인원이 없습니다.</td>
             </tr>
         `;
         return;
@@ -325,7 +329,7 @@ function renderAttendStatus(status) {
 function renderPlayerName(name, status) {
 
     if (status === "ATTEND") {
-        return `<span style="color:#007bff; font-weight:bold;">${name}</span>`;
+        return `<span class="attended-name">${name}</span>`;
     }
 
     return name;

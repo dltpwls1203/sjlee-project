@@ -14,5 +14,6 @@ public class PlayerDetail {
     private LocalDate birthDate;
     private String position;
     private Integer backNumber;
+    private LocalDate joinAt;
 
 }

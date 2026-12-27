@@ -1,95 +1,66 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <th:block th:replace="layout/head :: head"></th:block>
-  <title>경기 등록</title>
+  <th:block th:replace="~{layout/head :: assets('선수 등록')}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
 </head>
-
 <body>
-<div class="wrapper">
 
-  <!-- 사이드바 -->
-  <th:block th:replace="layout/aside :: aside"></th:block>
+<div class="layout">
 
-  <!-- 메인 컨텐츠 -->
-  <div class="content-wrapper">
+  <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
 
-    <section class="content-header">
+  <main class="content">
+    <header class="admin-head">
       <h1>선수 등록</h1>
-    </section>
+    </header>
 
-    <section class="content">
-      <div class="card">
-        <div class="card-body">
-
-          <form id="playerForm">
-
-            <!-- 팀 (고정) -->
-            <div class="form-group">
-              <label>우리 팀</label>
-              <select class="form-control" disabled>
-                <option>카리스FC</option>
-              </select>
-              <input type="hidden" id="teamId" value="1">
-            </div>
-
-            <!-- 선수 이름 -->
-            <div class="form-group">
-              <label>선수 이름</label>
-              <input type="text"
-                     id="name"
-                     class="form-control"
-                     placeholder="선수 이름 입력">
-            </div>
-
-            <!-- 생년월일 -->
-            <div class="form-group">
-              <label>생년월일</label>
-              <input type="text"
-                     id="birthDate"
-                     class="form-control"
-                     placeholder="ex) 1991-12-13">
-            </div>
-
-
-            <!-- 포지션 -->
-            <div class="form-group">
-              <label>포지션</label>
-              <select id="position" class="form-control">
-                <option value="">선택 안 함</option>
-                <option value="FW">FW</option>
-                <option value="MF">MF</option>
-                <option value="DF">DF</option>
-              </select>
-            </div>
-
-            <!-- 등번호 -->
-            <div class="form-group">
-              <label>등번호</label>
-              <input type="number"
-                     id="backNumber"
-                     class="form-control"
-                     min="0">
-            </div>
-
-            <div class="text-right mt-4">
-              <button type="button" id="btnSave" class="btn btn-primary">
-                저장
-              </button>
-              <a href="/admin/players" class="btn btn-secondary">
-                취소
-              </a>
-            </div>
-
-          </form>
-
+    <section class="card">
+      <form class="form" id="playerForm" onsubmit="return false">
+        <input type="hidden" id="teamId" value="1">
+        <div class="form-grid">
+          <div class="field">
+            <label for="ourTeam">우리 팀</label>
+            <input class="input" type="text" id="ourTeam" value="카리스FC" disabled>
+          </div>
+          <div class="field">
+            <label for="name">선수 이름 <span class="required">*</span></label>
+            <input class="input" type="text" id="name">
+          </div>
+          <div class="field">
+            <label for="birthDate">생년월일</label>
+            <input class="input" type="date" id="birthDate">
+          </div>
+          <div class="field">
+            <label for="position">포지션 <span class="required">*</span></label>
+            <select class="input" id="position">
+              <option value="">선택 안 함</option>
+              <option value="FW">공격수 (FW)</option>
+              <option value="MF">미드필더 (MF)</option>
+              <option value="DF">수비수 (DF)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="backNumber">등번호</label>
+            <input class="input" type="number" id="backNumber" min="0">
+          </div>
+          <div class="field">
+            <label for="joinAt">가입일</label>
+            <input class="input" type="date" id="joinAt" aria-describedby="joinAtHint">
+            <p class="field-hint" id="joinAtHint">출석률은 이날부터 열린 경기로 계산해요. 비워 두면 첫 출석일과 등록일 중 빠른 날을 써요.</p>
+          </div>
         </div>
-      </div>
-    </section>
 
-  </div>
+        <div class="actions">
+          <a class="btn btn-soft" th:href="@{/admin/players}">취소</a>
+          <button class="btn btn-primary" type="button" id="btnSave">저장</button>
+        </div>
+      </form>
+    </section>
+  </main>
 </div>
 
-<script src="/js/player/admin/form.js"></script>
+<script th:src="@{/js/player/admin/form.js}"></script>
 </body>
 </html>

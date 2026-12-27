@@ -8,6 +8,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
+import java.util.Optional;
+
 public interface PlayerRepository extends JpaRepository<Player, Long> {
     @Query(
             value = """
@@ -42,4 +45,8 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
     """
     )
     Page<PlayerList> findPlayerList(PlayerSearchCondition condition, Pageable pageable);
+
+    Optional<Player> findFirstByMemberIdOrderById(Long memberId);
+
+    List<Player> findByTeamIdAndUseYnOrderByName(Long teamId, String useYn);
 }

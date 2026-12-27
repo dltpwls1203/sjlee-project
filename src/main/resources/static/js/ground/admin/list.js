@@ -27,13 +27,20 @@ async function loadGroundList(page = 0, keyword = "") {
 }
 
 /* =====================
- * 매치 목록 API
+ * 구장 목록 API
  * ===================== */
+async function fetchGroundList(page = 0, keyword = "") {
 
-async function fetchGroundList() {
-    const response = await fetch("/api/grounds", {
+    const params = new URLSearchParams();
+
+    params.append("page", page);
+    params.append("size", 10);
+
+    const response = await fetch(`/api/grounds?${params.toString()}`, {
         method: "GET",
-        headers: { "Accept": "application/json" }
+        headers: {
+            "Accept": "application/json"
+        }
     });
 
     if (!response.ok) {
@@ -54,7 +61,7 @@ function renderGroundList(grounds, page, size) {
     if (!grounds || grounds.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="6" class="text-center">등록된 구장이 없습니다.</td>
+                <td colspan="6" class="cell-center">등록된 구장이 없습니다.</td>
             </tr>
         `;
         return;
@@ -72,7 +79,7 @@ function createGroundRow(ground, index, page, size) {
         <tr>
             <td>${rowNumber}</td>
             <td>${ground.name}</td>
-            <td>${ground.location}</td>
+            <td class="cell-wrap">${ground.location ?? "-"}</td>
             <td>${formatFieldSize(ground.fieldWidth, ground.fieldLength)}</td>
             <td>${formatPlayers(ground.playerPerTeam)}</td>
             <td>${formatRentalFee(ground.rentalFee)}</td>
@@ -93,4 +100,8 @@ function formatFieldSize(width, length) {
 function formatRentalFee(rentalFee) {
     if (rentalFee == null) return "-";
     return rentalFee.toLocaleString() + "원";
+}
+
+function showError(message) {
+    alert(message); // 추후 공통 error UI로 교체 가능
 }

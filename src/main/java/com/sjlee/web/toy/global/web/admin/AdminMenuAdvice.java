@@ -1,8 +1,8 @@
 package com.sjlee.web.toy.global.web.admin;
 
-import com.sjlee.web.toy.dashboard.admin.controller.AdminDashboardController;
 import com.sjlee.web.toy.ground.controller.GroundAdminController;
 import com.sjlee.web.toy.match.controller.MatchAdminController;
+import com.sjlee.web.toy.member.controller.MemberController;
 import com.sjlee.web.toy.member.domain.AdminMenu;
 import com.sjlee.web.toy.member.domain.Member;
 import com.sjlee.web.toy.opponentTeam.controller.OpponentTeamController;
@@ -17,7 +17,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @ControllerAdvice(assignableTypes = {
-        AdminDashboardController.class,
+        MemberController.class,
         MatchAdminController.class,
         PlayerAdminController.class,
         GroundAdminController.class,

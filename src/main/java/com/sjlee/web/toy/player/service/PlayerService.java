@@ -43,7 +43,8 @@ public class PlayerService {
                 player.getName(),
                 player.getBirthDate(),
                 player.getPosition(),
-                player.getBackNumber()
+                player.getBackNumber(),
+                player.getJoinAt()
         );
     }
 
@@ -57,7 +58,8 @@ public class PlayerService {
                 request.getPlayerName(),
                 request.getBirthDate(),
                 request.getPosition(),
-                request.getBackNumber()
+                request.getBackNumber(),
+                request.getJoinAt()
         );
 
     }

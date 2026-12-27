@@ -165,6 +165,11 @@ function validateForm() {
         return false;
     }
 
+    if (!getValue("matchType")) {
+        alert("경기 유형을 선택하세요.");
+        return false;
+    }
+
     if (status === "DONE") {
         if (ourScore === "" || opponentScore === "") {
             alert("완료된 경기는 점수를 입력해야 합니다.");

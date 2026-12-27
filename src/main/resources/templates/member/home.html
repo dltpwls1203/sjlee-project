@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: assets('대시보드')}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <script th:src="@{/js/member/api.js}" defer></script>
+  <script th:src="@{/js/member/chart.js}" defer></script>
+  <script th:src="@{/js/member/dashboard.js}" defer></script>
+</head>
+<body>
+
+<div class="layout">
+
+  <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+  <main class="content" id="top">
+
+    <!-- 제목, 팀원 검색 -->
+    <header class="page-head">
+      <div class="page-title">
+        <h1 id="pageTitle"></h1>
+        <p id="pageSub" aria-live="polite"></p>
+      </div>
+      <button class="btn btn-soft" type="button" id="backButton" hidden>내 기록 보기</button>
+      <div class="search">
+        <label class="sr-only" for="searchInput">팀원 이름 검색</label>
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+        <input class="input search-input" type="text" id="searchInput" placeholder="다른 팀원 기록 보기"
+               role="combobox" aria-expanded="false" aria-controls="searchList" aria-autocomplete="list"
+               autocomplete="off" spellcheck="false">
+        <ul class="search-list" id="searchList" role="listbox" aria-label="팀원" hidden></ul>
+      </div>
+    </header>
+
+    <!-- 시즌 출석률, 출석 횟수, 매치 승률, 연속 출석 -->
+    <dl class="summary" id="summary"></dl>
+
+    <!-- 회원에 연결된 선수가 없을 때 -->
+    <p class="card" id="noPlayer" hidden>아직 선수 정보와 연결되지 않았어요. 관리자에게 연결을 요청해 주세요.</p>
+
+    <!-- 누적 그래프 -->
+    <div class="row">
+      <section class="card">
+        <div class="card-head">
+          <h2>누적 출석률</h2>
+          <p class="card-desc" id="attendanceTrendDesc"></p>
+        </div>
+        <div class="chart" id="attendanceChart"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>누적 승률</h2>
+          <p class="card-desc" id="winRateTrendDesc"></p>
+        </div>
+        <div class="chart" id="winRateChart"></div>
+      </section>
+    </div>
+
+    <!-- 매치 -->
+    <div class="row">
+      <section class="card" id="match">
+        <div class="card-head">
+          <h2>매치 성적</h2>
+          <ul class="legend">
+            <li><span class="swatch swatch-win"></span>승</li>
+            <li><span class="swatch swatch-draw"></span>무</li>
+            <li><span class="swatch swatch-lose"></span>패</li>
+          </ul>
+        </div>
+        <ol class="record-list" id="recordList"></ol>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 id="recentTitle">최근 10경기</h2>
+          <p class="card-desc">최신순</p>
+        </div>
+        <ol class="match-list" id="matchList"></ol>
+      </section>
+    </div>
+
+    <!-- 출석 -->
+    <div class="row">
+      <section class="card" id="attendance">
+        <div class="card-head">
+          <h2>출석 기록</h2>
+          <ul class="legend">
+            <li><span class="swatch swatch-attended"></span>출석 <span id="attendedCount"></span></li>
+            <li><span class="swatch swatch-absent"></span>불참 <span id="absentCount"></span></li>
+          </ul>
+        </div>
+        <ol class="day-list" id="dayList"></ol>
+      </section>
+
+      <section class="card" id="ranking">
+        <div class="card-head">
+          <h2>팀 내 출석 순위</h2>
+          <button class="btn-text" type="button" id="rankToggle" aria-expanded="false">전체 보기</button>
+        </div>
+        <ol class="rank-list" id="rankList"></ol>
+        <p class="card-desc" id="rankNote" hidden></p>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>

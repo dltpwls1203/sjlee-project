@@ -60,8 +60,8 @@ function renderOpponentTeamList(opponentTeams, page, size) {
 
     if (!opponentTeams || opponentTeams.length === 0) {
         tbody.innerHTML = `
-            <tr>m
-                <td colspan="6" class="text-center">등록된 상대팀이 없습니다.</td>
+            <tr>
+                <td colspan="5" class="cell-center">등록된 상대팀이 없습니다.</td>
             </tr>
         `;
         return;
@@ -80,8 +80,8 @@ function createOpponentTeamRow(opponentTeam, index, page, size) {
         <tr>
             <td>${rowNumber}</td>
             <td>${opponentTeam.name}</td>
-            <td>${opponentTeam.skillLevel}</td>
-            <td>${opponentTeam.ageRange}</td>
+            <td>${opponentTeam.skillLevel ?? "-"}</td>
+            <td>${opponentTeam.ageRange ?? "-"}</td>
             <td>${opponentTeam.matchCount}회
                 (${opponentTeam.winCount}/${opponentTeam.drawCount}/${opponentTeam.loseCount})
             </td>

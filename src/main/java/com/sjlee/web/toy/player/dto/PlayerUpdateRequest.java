@@ -12,4 +12,5 @@ public class PlayerUpdateRequest {
     private LocalDate birthDate;
     private String position;
     private Integer backNumber;
+    private LocalDate joinAt;
 }

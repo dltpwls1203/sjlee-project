@@ -1,6 +1,7 @@
 package com.sjlee.web.toy.match.repository;
 
 import com.sjlee.web.toy.match.domain.Match;
+import com.sjlee.web.toy.match.domain.MatchStatus;
 import com.sjlee.web.toy.match.dto.MatchDetail;
 import com.sjlee.web.toy.match.dto.MatchList;
 import com.sjlee.web.toy.match.dto.MatchSearchCondition;
@@ -10,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface MatchRepository extends JpaRepository<Match, Long> {
@@ -120,5 +122,8 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
             m.status
     """)
     MatchDetail findMatchDetail(@Param("matchId") Long matchId);
+
+    List<Match> findByTeamIdAndStatusAndMatchAtGreaterThanEqualAndMatchAtLessThanOrderByMatchAtAscIdAsc(
+            Long teamId, MatchStatus status, LocalDateTime from, LocalDateTime to);
 
 }

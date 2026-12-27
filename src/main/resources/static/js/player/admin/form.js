@@ -29,6 +29,7 @@ async function submitPlayer() {
         position: getValue("position"),
         birthDate: getValue("birthDate") || null,
         backNumber: Number(getValue("backNumber") || 0),
+        joinAt: getValue("joinAt") || null,
         status: getValue("status") || "ACTIVE",
         playerType: getValue("playerType") || "REGULAR"
     };

@@ -1,90 +1,65 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<th:block th:replace="layout/head :: head"></th:block>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: assets('로그인')}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/login.css}">
+  <script th:src="@{/js/member/api.js}" defer></script>
+  <script th:src="@{/js/member/login.js}" defer></script>
+</head>
+<body>
 
-<body class="hold-transition login-page">
+<div class="login">
 
-<div class="login-box">
-  <div class="login-logo">
-    <a th:href="@{/}">
-      <b>SJ</b>LEE
-    </a>
-  </div>
-
-  <div class="card">
-    <div class="card-body login-card-body">
-      <p class="login-box-msg">Sign in to start your session</p>
-
-      <!-- 에러 메시지 영역 (JS에서 제어) -->
-      <div id="loginError"
-           class="alert alert-danger"
-           style="display:none;"></div>
-
-      <!-- 로그인 폼 -->
-      <form id="loginForm">
-        <div class="input-group mb-3">
-          <input type="text"
-                 id="email"
-                 name="email"
-                 class="form-control"
-                 placeholder="Email"
-                 required>
-          <div class="input-group-append">
-            <div class="input-group-text">
-              <span class="fas fa-user"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="input-group mb-3">
-          <input type="password"
-                 id="password"
-                 name="password"
-                 class="form-control"
-                 placeholder="Password"
-                 required>
-          <div class="input-group-append">
-            <div class="input-group-text">
-              <span class="fas fa-lock"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-8">
-            <div class="icheck-primary">
-              <input type="checkbox" id="remember">
-              <label for="remember">
-                Remember Me
-              </label>
-            </div>
-          </div>
-
-          <div class="col-4">
-            <button type="button"
-                    id="loginBtn"
-                    class="btn btn-primary btn-block">
-              Sign In
-            </button>
-          </div>
-        </div>
-      </form>
-
-      <p class="mb-1 mt-3">
-        <a th:href="@{/members/forgot}">
-          I forgot my password
-        </a>
-      </p>
-
-      <p class="mb-0">
-        <a th:href="@{/members/join}" class="text-center">
-          Register a new membership
-        </a>
-      </p>
+  <!-- 왼쪽 초록 영역: 넓은 화면에서만 보임 -->
+  <div class="login-brand">
+    <svg class="login-pitch" viewBox="0 0 720 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <circle cx="720" cy="450" r="220"></circle>
+      <circle class="login-pitch-spot" cx="720" cy="450" r="7"></circle>
+    </svg>
+    <p class="logo logo-light">
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="1" y="1" width="26" height="26" rx="8"></rect>
+        <path d="M8 14.5l4 4 8-9"></path>
+      </svg>
+      축구 출석부
+    </p>
+    <div class="login-team">
+      <p class="login-team-name">KARIS FC</p>
+      <p class="login-team-desc">출석과 매치 기록</p>
     </div>
   </div>
-</div>
-</body>
 
-<script th:src="@{/js/member/login.js}"></script>
+  <!-- 로그인 입력 -->
+  <main class="login-main">
+    <form class="login-form" id="loginForm" novalidate>
+      <p class="logo">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="8"></rect>
+          <path d="M8 14.5l4 4 8-9"></path>
+        </svg>
+        축구 출석부
+      </p>
+
+      <h1>다시 만나서 반가워요</h1>
+      <p class="login-desc">이메일과 비밀번호로 로그인하세요.</p>
+
+      <div class="field">
+        <label for="email">이메일</label>
+        <input class="input" type="text" inputmode="email" autocapitalize="none" id="email" name="email" autocomplete="username" required>
+      </div>
+
+      <div class="field">
+        <label for="password">비밀번호</label>
+        <input class="input" type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+
+      <p class="login-error" id="loginError" role="alert"></p>
+
+      <button class="btn btn-primary login-submit" type="submit" id="loginBtn">로그인</button>
+    </form>
+  </main>
+
+</div>
+
+</body>
 </html>

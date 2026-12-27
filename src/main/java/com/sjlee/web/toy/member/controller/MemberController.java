@@ -16,10 +16,9 @@ public class MemberController {
         return "member/login";
     }
 
-    @GetMapping("/join")
-    public String join(Model model) {
-        return "member/join";
+    // 회원 대시보드
+    @GetMapping("/home")
+    public String home() {
+        return "member/home";
     }
-
-
 }
