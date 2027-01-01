@@ -7,6 +7,46 @@
   <script th:src="@{/js/member/api.js}" defer></script>
   <script th:src="@{/js/member/chart.js}" defer></script>
   <script th:src="@{/js/member/dashboard.js}" defer></script>
+  <style>
+    /* 자리별 출전 */
+    .pos-row { scroll-margin-top: 16px; }
+    .pos-court-box { max-width: 460px; margin: 0 auto; padding: 16px; border-radius: 12px; background: var(--color-primary); color: #ffffff; }
+    .pos-total { margin-bottom: 12px; font-weight: 500; }
+    .pos-total strong { font-size: 30px; line-height: 1.2; }
+    .pos-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 12px; padding: 4px; border-radius: 12px; background: var(--color-primary-dark); }
+    .pos-tabs button { height: 44px; padding: 0; border: 0; border-radius: 9px; background: none; color: #ffffff; font-size: 14px; font-weight: 500; white-space: nowrap; }
+    .pos-tabs button[aria-pressed="true"] { background: #ffffff; color: var(--color-primary-dark); font-weight: 700; }
+    .pos-tabs button:focus-visible { outline-color: #ffffff; }
+
+    .pos-court { position: relative; aspect-ratio: 220 / 310; container-type: inline-size; }
+    .pos-court svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .pos-spot { position: absolute; display: grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50%; background: #ffffff; color: var(--color-text); box-shadow: 0 4px 0 var(--color-primary-dark); transform: translate(-50%, -50%); }
+    .pos-count { font-size: calc(var(--size) * 0.4); font-weight: 700; line-height: 1; white-space: nowrap; }
+    .pos-count small { font-size: max(11px, 3cqw); }
+    .pos-tag { position: absolute; bottom: calc(100% + 4px); left: 50%; padding: 0 8px; border-radius: 99px; background: var(--color-primary); color: #ffffff; font-size: 13px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); }
+    .pos-spot-best, .pos-spot-best .pos-tag { background: #ff8a1f; color: var(--color-text); }
+    .pos-spot-zero { border: 2px dashed #ffffff; background: var(--color-primary); color: #ffffff; box-shadow: none; }
+
+    .pos-tables { display: grid; align-content: start; gap: 28px; }
+    .pos-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 4px; font-size: 14px; text-align: center; }
+    .pos-table th, .pos-table td { padding: 0 2px; }
+    .pos-table th:first-child { width: 20%; text-align: left; white-space: nowrap; }
+    .pos-table thead th { color: var(--color-text-sub); font-size: 13px; font-weight: 500; }
+    .pos-table tbody th, .pos-table tfoot th { font-weight: 500; }
+    .pos-table td span { display: grid; place-items: center; height: 36px; border-radius: 6px; }
+    .pos-table .pos-sum, .pos-table tfoot th, .pos-table .pos-current th { font-weight: 700; }
+    .pos-table .pos-current th { color: var(--color-primary-text); }
+    .pos-zero { color: var(--color-text-sub); }
+    .pos-lv1 { background: #eef4f0; }
+    .pos-lv2 { background: #dbe9e0; }
+    .pos-lv3 { background: #bcd6c6; }
+    .pos-lv4 { background: #94bfa6; }
+    .pos-best { background: #ff8a1f; font-weight: 700; }
+
+    @media (max-width: 999px) {
+      .pos-row { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 
@@ -78,6 +118,107 @@
           <p class="card-desc">최신순</p>
         </div>
         <ol class="match-list" id="matchList"></ol>
+      </section>
+    </div>
+
+    <!-- 자리별 출전: 화면만 있음. 숫자와 이름은 예시이고 쿼터 버튼은 아직 동작하지 않음 -->
+    <div class="row pos-row" id="position">
+      <section class="card">
+        <div class="card-head">
+          <h2>자리별 출전 횟수</h2>
+          <p class="card-desc">한 쿼터 뛰면 1회 · 예시 데이터</p>
+        </div>
+
+        <div class="pos-court-box">
+          <p class="pos-total">올해 <strong>57</strong>회</p>
+
+          <div class="pos-tabs" role="group" aria-label="쿼터 선택">
+            <button type="button" aria-pressed="true">전체</button>
+            <button type="button" aria-pressed="false">1쿼터</button>
+            <button type="button" aria-pressed="false">2쿼터</button>
+            <button type="button" aria-pressed="false">3쿼터</button>
+            <button type="button" aria-pressed="false">4쿼터</button>
+          </div>
+
+          <div class="pos-court">
+            <svg viewBox="0 0 220 310" aria-hidden="true">
+              <g fill="#ffffff" fill-opacity="0.06">
+                <rect x="10" y="15" width="200" height="40"></rect>
+                <rect x="10" y="95" width="200" height="40"></rect>
+                <rect x="10" y="175" width="200" height="40"></rect>
+                <rect x="10" y="255" width="200" height="40"></rect>
+              </g>
+              <g fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.5">
+                <rect x="10" y="15" width="200" height="280"></rect>
+                <path d="M10 155H210"></path>
+                <circle cx="110" cy="155" r="30"></circle>
+                <path d="M35 15A60 60 0 0 0 95 75H125A60 60 0 0 0 185 15"></path>
+                <path d="M35 295A60 60 0 0 1 95 235H125A60 60 0 0 1 185 295"></path>
+                <path d="M95 15V6H125V15M95 295V304H125V295"></path>
+              </g>
+            </svg>
+            <ol aria-label="자리별 출전 횟수">
+              <li class="pos-spot" style="left: 28%; top: 25.5%; --size: 19.1cqw"><span class="pos-tag">1번</span><span class="pos-count">13<small>회</small></span></li>
+              <li class="pos-spot" style="left: 72%; top: 25.5%; --size: 15.5cqw"><span class="pos-tag">2번</span><span class="pos-count">1<small>회</small></span></li>
+              <li class="pos-spot pos-spot-best" style="left: 19%; top: 50%; --size: 27.0cqw"><span class="pos-tag">3번 최다</span><span class="pos-count">26<small>회</small></span></li>
+              <li class="pos-spot" style="left: 50%; top: 50%; --size: 15.5cqw"><span class="pos-tag">4번</span><span class="pos-count">1<small>회</small></span></li>
+              <li class="pos-spot" style="left: 81%; top: 50%; --size: 21.2cqw"><span class="pos-tag">5번</span><span class="pos-count">16<small>회</small></span></li>
+              <li class="pos-spot pos-spot-zero" style="left: 50%; top: 78%; --size: 15.5cqw"><span class="pos-tag">6번</span><span class="pos-count">0<small>회</small></span></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="card pos-tables">
+        <div>
+          <div class="card-head">
+            <h2>쿼터별 횟수</h2>
+            <ul class="legend">
+              <li><span class="swatch pos-best"></span>최다</li>
+              <li>적음<span class="swatch pos-lv1"></span><span class="swatch pos-lv2"></span><span class="swatch pos-lv3"></span><span class="swatch pos-lv4"></span>많음</li>
+            </ul>
+          </div>
+          <table class="pos-table">
+            <caption class="sr-only">쿼터별 자리 출전 횟수</caption>
+            <thead>
+              <tr><th scope="col">쿼터</th><th scope="col">1번</th><th scope="col">2번</th><th scope="col">3번</th><th scope="col">4번</th><th scope="col">5번</th><th scope="col">6번</th><th scope="col">합계</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1쿼터</th><td><span class="pos-zero">0</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-best">14</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-lv1">2</span></td><td><span class="pos-zero">0</span></td><td class="pos-sum">17</td></tr>
+              <tr><th scope="row">2쿼터</th><td><span class="pos-lv1">1</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-best">9</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-lv1">2</span></td><td><span class="pos-zero">0</span></td><td class="pos-sum">12</td></tr>
+              <tr><th scope="row">3쿼터</th><td><span class="pos-lv1">1</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-best">11</span></td><td><span class="pos-zero">0</span></td><td class="pos-sum">13</td></tr>
+              <tr><th scope="row">4쿼터</th><td><span class="pos-best">11</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-lv1">2</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-zero">0</span></td><td class="pos-sum">15</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">전체</th><td><span class="pos-lv3">13</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-best">26</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-lv3">16</span></td><td><span class="pos-zero">0</span></td><td class="pos-sum">57</td></tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div>
+          <div class="card-head">
+            <h2>팀 전체 횟수</h2>
+            <p class="card-desc">예시 데이터</p>
+          </div>
+          <table class="pos-table">
+            <caption class="sr-only">팀 전체 자리별 출전 횟수</caption>
+            <thead>
+              <tr><th scope="col">선수</th><th scope="col">1번</th><th scope="col">2번</th><th scope="col">3번</th><th scope="col">4번</th><th scope="col">5번</th><th scope="col">6번</th><th scope="col">합계</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">오준영</th><td><span class="pos-lv1">2</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-lv2">15</span></td><td><span class="pos-best">28</span></td><td><span class="pos-lv1">3</span></td><td><span class="pos-lv2">19</span></td><td class="pos-sum">68</td></tr>
+              <tr><th scope="row">정하람</th><td><span class="pos-lv1">10</span></td><td><span class="pos-best">46</span></td><td><span class="pos-lv1">5</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-lv1">4</span></td><td><span class="pos-lv1">1</span></td><td class="pos-sum">66</td></tr>
+              <tr><th scope="row">이준서</th><td><span class="pos-zero">0</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-lv1">6</span></td><td><span class="pos-best">49</span></td><td><span class="pos-lv1">4</span></td><td><span class="pos-lv1">1</span></td><td class="pos-sum">61</td></tr>
+              <tr><th scope="row">한승민</th><td><span class="pos-lv1">3</span></td><td><span class="pos-lv1">9</span></td><td><span class="pos-lv1">4</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-best">29</span></td><td><span class="pos-lv2">14</span></td><td class="pos-sum">59</td></tr>
+              <tr class="pos-current"><th scope="row">김도윤</th><td><span class="pos-lv2">13</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-best">26</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-lv2">16</span></td><td><span class="pos-zero">0</span></td><td class="pos-sum">57</td></tr>
+              <tr><th scope="row">조은성</th><td><span class="pos-lv1">3</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-best">29</span></td><td><span class="pos-lv1">6</span></td><td><span class="pos-lv1">3</span></td><td><span class="pos-lv2">15</span></td><td class="pos-sum">56</td></tr>
+              <tr><th scope="row">박지호</th><td><span class="pos-best">35</span></td><td><span class="pos-lv2">17</span></td><td><span class="pos-lv1">2</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-lv1">1</span></td><td class="pos-sum">55</td></tr>
+              <tr><th scope="row">윤재혁</th><td><span class="pos-best">25</span></td><td><span class="pos-lv2">17</span></td><td><span class="pos-lv1">2</span></td><td><span class="pos-lv1">3</span></td><td><span class="pos-lv1">2</span></td><td><span class="pos-lv1">3</span></td><td class="pos-sum">52</td></tr>
+              <tr><th scope="row">최시우</th><td><span class="pos-lv1">3</span></td><td><span class="pos-lv1">1</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-lv1">9</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-best">38</span></td><td class="pos-sum">51</td></tr>
+              <tr><th scope="row">강태민</th><td><span class="pos-lv1">2</span></td><td><span class="pos-lv1">3</span></td><td><span class="pos-lv1">7</span></td><td><span class="pos-zero">0</span></td><td><span class="pos-best">35</span></td><td><span class="pos-lv1">4</span></td><td class="pos-sum">51</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
 
