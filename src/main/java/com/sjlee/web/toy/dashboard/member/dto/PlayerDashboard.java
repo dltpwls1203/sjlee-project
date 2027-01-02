@@ -10,6 +10,7 @@ import java.util.List;
  */
 public record PlayerDashboard(
         int season,
+        List<Integer> seasons,      // 고를 수 있는 연도. 최신순, 올해는 항상 포함
         PlayerProfile member,
         Summary summary,
         List<AttendanceTrend> attendanceTrend,

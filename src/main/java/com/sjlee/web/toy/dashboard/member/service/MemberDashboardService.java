@@ -30,7 +30,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * 회원용 대시보드 조회. 올해 완료된 경기만 집계합니다.
+ * 회원용 대시보드 조회. 선택한 연도(기본값: 올해)에 완료된 경기만 집계합니다.
  * 출석률은 선수가 가입한 뒤에 열린 경기만 셉니다.
  */
 @Service
@@ -39,6 +39,7 @@ import java.util.stream.Stream;
 public class MemberDashboardService {
 
     private static final List<AttendStatus> ATTENDED = List.of(AttendStatus.ATTEND, AttendStatus.LATE);
+    private static final int MIN_YEAR = 2000;
     private static final int RANKING_MIN_MATCHES = 5; // 가입 후 이만큼 경기가 있어야 순위에 포함
 
     private final PlayerRepository playerRepository;
@@ -57,10 +58,10 @@ public class MemberDashboardService {
     /**
      * 같은 팀 선수 목록 (검색용)
      */
-    public List<PlayerSearchItem> getPlayers(Member member) {
+    public List<PlayerSearchItem> getPlayers(Member member, Integer year) {
         return playerRepository.findFirstByMemberIdOrderById(member.getId())
                 .map(me -> {
-                    Season season = loadSeason(me.getTeamId());
+                    Season season = loadSeason(me.getTeamId(), year);
                     return season.players().stream()
                             .map(player -> new PlayerSearchItem(
                                     player.getId(), player.getName(), player.getPosition(),
@@ -73,14 +74,14 @@ public class MemberDashboardService {
     /**
      * 선수 대시보드. 같은 팀 선수만 볼 수 있습니다.
      */
-    public PlayerDashboard getDashboard(Member member, Long playerId) {
+    public PlayerDashboard getDashboard(Member member, Long playerId, Integer year) {
         Player me = playerRepository.findFirstByMemberIdOrderById(member.getId())
                 .orElseThrow(this::playerNotFound);
         Player player = playerRepository.findById(playerId)
                 .filter(found -> found.getTeamId().equals(me.getTeamId()))
                 .orElseThrow(this::playerNotFound);
 
-        Season season = loadSeason(me.getTeamId());
+        Season season = loadSeason(me.getTeamId(), year);
         List<Match> attended = season.attendedMatches(player);
         List<Match> eligible = season.eligibleMatches(player);
         List<Match> played = resultMatches(attended);
@@ -88,6 +89,7 @@ public class MemberDashboardService {
 
         return new PlayerDashboard(
                 season.year(),
+                findSeasons(me.getTeamId()),
                 PlayerProfile.from(player),
                 buildSummary(season, player, attended, played),
                 months(season).map(month -> new AttendanceTrend(
@@ -113,14 +115,28 @@ public class MemberDashboardService {
     /* =====================
      * 조회
      * ===================== */
-    private Season loadSeason(Long teamId) {
+    private List<Integer> findSeasons(Long teamId) {
+        int thisYear = LocalDate.now().getYear();
+        return Stream.concat(Stream.of(thisYear), matchRepository.findMatchYears(teamId, MatchStatus.DONE).stream())
+                .filter(year -> year <= thisYear)
+                .distinct()
+                .sorted(Comparator.reverseOrder())
+                .toList();
+    }
+
+    // year가 없으면 올해. 올해는 오늘까지, 지난 연도는 12월 31일까지 집계
+    private Season loadSeason(Long teamId, Integer year) {
         LocalDate today = LocalDate.now();
-        LocalDate firstDay = today.withDayOfYear(1);
+        if (year != null && (year < MIN_YEAR || year > today.getYear())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "조회할 수 없는 연도입니다.");
+        }
+        LocalDate lastDay = year == null || year == today.getYear() ? today : LocalDate.of(year, 12, 31);
+        LocalDate firstDay = lastDay.withDayOfYear(1);
 
         List<Match> matches = matchRepository
                 .findByTeamIdAndStatusAndMatchAtGreaterThanEqualAndMatchAtLessThanOrderByMatchAtAscIdAsc(
                         teamId, MatchStatus.DONE,
-                        firstDay.atStartOfDay(), today.plusDays(1).atStartOfDay());
+                        firstDay.atStartOfDay(), lastDay.plusDays(1).atStartOfDay());
 
         // 활동 중인 정규 선수만 팀 평균과 순위에 포함
         List<Player> players = playerRepository.findByTeamIdAndUseYnOrderByName(teamId, "Y").stream()
@@ -142,14 +158,14 @@ public class MemberDashboardService {
                         AttendanceRepository.FirstAttendance::getPlayerId,
                         first -> first.getMatchAt().toLocalDate()));
 
-        return new Season(today, matches, players, attendedIds, firstAttendedDates);
+        return new Season(lastDay, matches, players, attendedIds, firstAttendedDates);
     }
 
-    private record Season(LocalDate today, List<Match> matches, List<Player> players,
+    private record Season(LocalDate lastDay, List<Match> matches, List<Player> players,
                           Map<Long, Set<Long>> attendedIds, Map<Long, LocalDate> firstAttendedDates) {
 
         int year() {
-            return today.getYear();
+            return lastDay.getYear();
         }
 
         List<Match> attendedMatches(Player player) {
@@ -281,9 +297,9 @@ public class MemberDashboardService {
         return matches.subList(Math.max(0, matches.size() - size), matches.size());
     }
 
-    // 1월부터 이번 달까지
+    // 1월부터 이번 달까지 (지난 연도는 12월까지)
     private static Stream<Integer> months(Season season) {
-        return IntStream.rangeClosed(1, season.today().getMonthValue()).boxed();
+        return IntStream.rangeClosed(1, season.lastDay().getMonthValue()).boxed();
     }
 
     private static int count(List<Match> matches, MatchResult result) {

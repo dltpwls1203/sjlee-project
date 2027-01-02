@@ -1,8 +1,28 @@
 document.addEventListener("DOMContentLoaded", initMatchList);
 
 function initMatchList() {
+    initYearFilter();
     bindSearchEvent();
     loadMatchList();
+}
+
+/* =====================
+ * 연도 (기본값: 올해, 비우면 전체)
+ * ===================== */
+function initYearFilter() {
+    const yearInput = document.getElementById("matchYear");
+    const monthInput = document.getElementById("matchMonth");
+
+    // defaultValue로 넣어야 초기화 버튼을 눌러도 올해로 돌아감
+    yearInput.defaultValue = new Date().getFullYear();
+
+    // 연도와 경기일의 연도가 어긋나지 않게 맞춤
+    monthInput.addEventListener("change", () => {
+        if (monthInput.value) yearInput.value = monthInput.value.split("-")[0];
+    });
+    yearInput.addEventListener("change", () => {
+        if (yearInput.value && !monthInput.value.startsWith(yearInput.value)) monthInput.value = "";
+    });
 }
 
 /* =====================
@@ -61,6 +81,7 @@ function bindSearchEvent() {
 function getSearchCondition() {
 
     return {
+        matchYear : document.getElementById("matchYear")?.value ?? "",
         matchMonth : document.getElementById("matchMonth")?.value ?? "",
         opponentName : document.getElementById("opponentName")?.value.trim() ?? "",
         result : document.getElementById("result")?.value ?? "",
@@ -79,6 +100,10 @@ async function fetchMatchList(page = 0, condition = {}) {
 
     params.append("page", page);
     params.append("size", 10);
+
+    if (condition.matchYear) {
+        params.append("matchYear", condition.matchYear);
+    }
 
     if (condition.matchMonth) {
         params.append("matchMonth", condition.matchMonth);

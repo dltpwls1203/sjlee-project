@@ -30,14 +30,16 @@ public class MemberDashboardApiController {
 
     @GetMapping("/players")
     public ApiResponse<List<PlayerSearchItem>> players(
-            @SessionAttribute(LoginInterceptor.LOGIN_MEMBER) Member member) {
-        return ApiResponse.success(memberDashboardService.getPlayers(member));
+            @SessionAttribute(LoginInterceptor.LOGIN_MEMBER) Member member,
+            @RequestParam(name = "year", required = false) Integer year) {
+        return ApiResponse.success(memberDashboardService.getPlayers(member, year));
     }
 
     @GetMapping("/players/{playerId}")
     public ApiResponse<PlayerDashboard> dashboard(
             @SessionAttribute(LoginInterceptor.LOGIN_MEMBER) Member member,
-            @PathVariable("playerId") Long playerId) {
-        return ApiResponse.success(memberDashboardService.getDashboard(member, playerId));
+            @PathVariable("playerId") Long playerId,
+            @RequestParam(name = "year", required = false) Integer year) {
+        return ApiResponse.success(memberDashboardService.getDashboard(member, playerId, year));
     }
 }

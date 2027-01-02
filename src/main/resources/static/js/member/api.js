@@ -34,12 +34,13 @@
     },
 
     // [{ id, name, position, attendanceRate }]
-    getMembers() {
-      return request('/api/dashboard/players');
+    // year를 비우면 올해
+    getMembers(year) {
+      return request(`/api/dashboard/players${year ? `?year=${year}` : ''}`);
     },
 
-    getDashboard(playerId) {
-      return request(`/api/dashboard/players/${playerId}`);
+    getDashboard(playerId, year) {
+      return request(`/api/dashboard/players/${playerId}${year ? `?year=${year}` : ''}`);
     }
   };
 })();

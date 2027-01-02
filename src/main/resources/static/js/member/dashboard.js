@@ -3,6 +3,7 @@
 
    처음에는 로그인한 사람 기록을 보여주고,
    검색이나 순위에서 팀원을 고르면 그 사람 기록으로 바꿉니다.
+   연도는 올해가 기본이고, 팀원을 바꿔도 고른 연도를 유지합니다.
    ============================================================== */
 
 (function () {
@@ -79,16 +80,24 @@
     await showMember(me.id);
   }
 
-  async function showMember(memberId) {
+  async function showMember(memberId, season = dashboard?.season) {
     const request = ++lastRequest;
     try {
-      const data = await api.getDashboard(memberId);
+      // 연도가 바뀌면 검색 목록의 출석률도 그 연도로 다시 불러옴
+      const seasonChanged = dashboard && season !== dashboard.season;
+      const [data, seasonMembers] = await Promise.all([
+        api.getDashboard(memberId, season),
+        seasonChanged ? api.getMembers(season) : members
+      ]);
       if (request !== lastRequest) return;
+      members = seasonMembers;
       dashboard = data;
       showAllRanks = false;
       render();
     } catch (error) {
-      if (request === lastRequest) showLoadError(error);
+      if (request !== lastRequest) return;
+      if (dashboard) byId('seasonSelect').value = dashboard.season;
+      showLoadError(error);
     }
   }
 
@@ -134,12 +143,16 @@
   }
 
   function renderHead() {
-    const { member, season } = dashboard;
+    const { member, season, seasons } = dashboard;
     const info = [isMine() ? member.name : '', positionName(member.position), `${season} 시즌`];
 
     byId('pageTitle').textContent = isMine() ? '내 대시보드' : `${member.name}님의 기록`;
     byId('pageSub').textContent = info.filter(Boolean).join(' · ');
     byId('backButton').hidden = isMine();
+
+    byId('seasonSelect').innerHTML = seasons.map(year => `<option value="${year}">${year}년</option>`).join('');
+    byId('seasonSelect').value = season;
+    byId('seasonSelect').hidden = false;
   }
 
   function renderSummary() {
@@ -396,6 +409,10 @@
     searchList.addEventListener('click', event => {
       const item = event.target.closest('[data-index]');
       if (item) chooseMember(Number(item.dataset.index));
+    });
+
+    byId('seasonSelect').addEventListener('change', event => {
+      showMember(dashboard.member.id, Number(event.target.value));
     });
 
     byId('backButton').addEventListener('click', () => switchMember(me.id));

@@ -6,6 +6,7 @@ import com.sjlee.web.toy.attendance.repository.AttendanceRepository;
 import com.sjlee.web.toy.dashboard.member.dto.PlayerDashboard;
 import com.sjlee.web.toy.match.domain.Match;
 import com.sjlee.web.toy.match.domain.MatchResult;
+import com.sjlee.web.toy.match.domain.MatchStatus;
 import com.sjlee.web.toy.match.domain.MatchType;
 import com.sjlee.web.toy.match.repository.MatchRepository;
 import com.sjlee.web.toy.member.domain.Member;
@@ -68,7 +69,7 @@ class MemberDashboardServiceTest {
         lenient().when(attendanceRepository.findByMatchIdInAndAttendStatusIn(any(), any())).thenReturn(List.of(
                 attendance(1L, 1L), attendance(3L, 1L), attendance(4L, 1L), attendance(1L, 2L)));
 
-        PlayerDashboard result = service.getDashboard(member, 1L);
+        PlayerDashboard result = service.getDashboard(member, 1L, null);
 
         assertThat(result.summary()).isEqualTo(
                 new PlayerDashboard.Summary(75, 3, 4, 50, 50, 1, 0, 1, 2, 2));
@@ -91,7 +92,7 @@ class MemberDashboardServiceTest {
                 attendance(1L, 1L), attendance(2L, 1L), attendance(3L, 1L));
         lenient().when(playerRepository.findById(2L)).thenReturn(Optional.of(teammate));
 
-        PlayerDashboard result = service.getDashboard(member, 2L);
+        PlayerDashboard result = service.getDashboard(member, 2L, null);
 
         assertThat(result.summary().attendanceRate()).isEqualTo(67);
         assertThat(result.summary().attendanceCount()).isEqualTo(2);
@@ -99,7 +100,7 @@ class MemberDashboardServiceTest {
         assertThat(result.summary().teamAttendanceRate()).isEqualTo(58); // (66.7 + 50) / 2
         assertThat(result.attendance()).extracting(PlayerDashboard.AttendanceDay::date)
                 .containsExactly(day(4), day(5), day(6));
-        assertThat(service.getPlayers(member).get(0).attendanceRate()).isEqualTo(67);
+        assertThat(service.getPlayers(member, null).get(0).attendanceRate()).isEqualTo(67);
         // 가입 후 3경기라 순위에는 없음
         assertThat(result.ranking()).extracting(PlayerDashboard.Ranking::id).containsExactly(1L);
     }
@@ -114,17 +115,17 @@ class MemberDashboardServiceTest {
         when(first.getPlayerId()).thenReturn(1L);
         when(first.getMatchAt()).thenReturn(day(2).atTime(10, 0));
         when(attendanceRepository.findFirstAttendances(any(), any(), any())).thenReturn(List.of(first));
-        assertThat(service.getDashboard(member, 1L).summary().totalCount()).isEqualTo(5);
+        assertThat(service.getDashboard(member, 1L, null).summary().totalCount()).isEqualTo(5);
 
         when(attendanceRepository.findFirstAttendances(any(), any(), any())).thenReturn(List.of());
-        assertThat(service.getDashboard(member, 1L).summary().totalCount()).isEqualTo(3);
+        assertThat(service.getDashboard(member, 1L, null).summary().totalCount()).isEqualTo(3);
     }
 
     @Test
     void 경기가_없어도_조회된다() {
         givenMatches();
 
-        PlayerDashboard result = service.getDashboard(member, 1L);
+        PlayerDashboard result = service.getDashboard(member, 1L, null);
 
         assertThat(result.summary().attendanceRate()).isZero();
         assertThat(result.records()).isEmpty();
@@ -132,10 +133,38 @@ class MemberDashboardServiceTest {
     }
 
     @Test
+    void 지난_연도를_고르면_그_해_전체를_집계한다() {
+        int lastYear = LocalDate.now().getYear() - 1;
+        Match match = match(1L, MatchType.EXTERNAL, MatchResult.WIN);
+        ReflectionTestUtils.setField(match, "matchAt", LocalDate.of(lastYear, 12, 31).atTime(10, 0));
+        ReflectionTestUtils.setField(me, "joinAt", LocalDate.of(lastYear, 1, 1));
+        when(matchRepository
+                .findByTeamIdAndStatusAndMatchAtGreaterThanEqualAndMatchAtLessThanOrderByMatchAtAscIdAsc(
+                        1L, MatchStatus.DONE,
+                        LocalDate.of(lastYear, 1, 1).atStartOfDay(),
+                        LocalDate.of(lastYear + 1, 1, 1).atStartOfDay())).thenReturn(List.of(match));
+        when(matchRepository.findMatchYears(1L, MatchStatus.DONE)).thenReturn(List.of(lastYear));
+        givenAttendances(attendance(1L, 1L));
+
+        PlayerDashboard result = service.getDashboard(member, 1L, lastYear);
+
+        assertThat(result.season()).isEqualTo(lastYear);
+        assertThat(result.seasons()).containsExactly(lastYear + 1, lastYear);
+        assertThat(result.summary().attendanceCount()).isEqualTo(1);
+        assertThat(result.attendanceTrend()).hasSize(12);
+    }
+
+    @Test
+    void 미래_연도는_볼_수_없다() {
+        assertThatThrownBy(() -> service.getDashboard(member, 1L, LocalDate.now().getYear() + 1))
+                .isInstanceOf(ResponseStatusException.class);
+    }
+
+    @Test
     void 다른_팀_선수는_볼_수_없다() {
         lenient().when(playerRepository.findById(3L)).thenReturn(Optional.of(player(3L, 2L)));
 
-        assertThatThrownBy(() -> service.getDashboard(member, 3L))
+        assertThatThrownBy(() -> service.getDashboard(member, 3L, null))
                 .isInstanceOf(ResponseStatusException.class);
     }
 
@@ -144,7 +173,7 @@ class MemberDashboardServiceTest {
         lenient().when(playerRepository.findFirstByMemberIdOrderById(100L)).thenReturn(Optional.empty());
 
         assertThat(service.getMe(member).id()).isNull();
-        assertThat(service.getPlayers(member)).isEmpty();
+        assertThat(service.getPlayers(member, null)).isEmpty();
     }
 
     private void givenMatches(Match... matches) {

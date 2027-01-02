@@ -40,7 +40,9 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
         left join Ground g
             on g.id = m.groundId
         where
-            (:#{#condition.matchMonth} = ''
+            (:#{#condition.matchYear} = ''
+                or function('to_char', m.matchAt, 'YYYY') = :#{#condition.matchYear})
+            and (:#{#condition.matchMonth} = ''
                 or function('to_char', m.matchAt, 'YYYY-MM') = :#{#condition.matchMonth})
             and (:#{#condition.opponentName} = ''
                 or ot.name like concat('%', :#{#condition.opponentName}, '%'))
@@ -71,7 +73,9 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
                 left join Ground g
                     on g.id = m.groundId
                 where
-                    (:#{#condition.matchMonth} = ''
+                    (:#{#condition.matchYear} = ''
+                        or function('to_char', m.matchAt, 'YYYY') = :#{#condition.matchYear})
+                    and (:#{#condition.matchMonth} = ''
                         or function('to_char', m.matchAt, 'YYYY-MM') = :#{#condition.matchMonth})
                 and (:#{#condition.opponentName} = ''
                         or ot.name like concat('%', :#{#condition.opponentName}, '%'))
@@ -125,5 +129,14 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
 
     List<Match> findByTeamIdAndStatusAndMatchAtGreaterThanEqualAndMatchAtLessThanOrderByMatchAtAscIdAsc(
             Long teamId, MatchStatus status, LocalDateTime from, LocalDateTime to);
+
+    // 경기가 있는 연도 목록
+    @Query("""
+        select distinct year(m.matchAt)
+        from Match m
+        where m.teamId = :teamId
+          and m.status = :status
+    """)
+    List<Integer> findMatchYears(@Param("teamId") Long teamId, @Param("status") MatchStatus status);
 
 }

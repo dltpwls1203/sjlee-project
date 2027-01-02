@@ -8,6 +8,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class MatchSearchCondition {
+    private String matchYear = "";
     private String matchMonth = "";
     private String opponentName = "";
     private MatchResult result;
