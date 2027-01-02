@@ -1,0 +1,209 @@
+/* ==============================================================
+   관리 화면: 목록 표, 검색, 등록/수정 폼, 페이지 번호, 팝업
+   common.css, layout.css 다음에 불러옵니다.
+   ============================================================== */
+
+.admin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+
+/* ---------- 검색 ---------- */
+
+.search-row {
+  display: flex;
+  gap: 8px;
+  max-width: 400px;
+  margin-bottom: 16px;
+}
+
+.filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.filter .field {
+  margin: 0;
+}
+
+.filter .actions {
+  align-self: end;
+}
+
+
+/* ---------- 표 ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  height: 52px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--color-line-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  height: 40px;
+  border-color: var(--color-line);
+  color: var(--color-text-sub);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.table tbody tr:hover {
+  background: var(--color-bg);
+}
+
+.table .cell-wrap {
+  min-width: 180px;
+  white-space: normal;
+}
+
+.table .cell-center {
+  text-align: center;
+}
+
+.table input[type="checkbox"] {
+  display: block;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+
+.attended-name {
+  color: var(--color-primary-text);
+  font-weight: 700;
+}
+
+
+/* ---------- 승 무 패 표시 ---------- */
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--color-muted-bg);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.badge-win { background: var(--color-win); color: #ffffff; }
+.badge-draw { background: var(--color-draw); }
+.badge-lose { background: var(--color-lose); color: #2a1208; }
+
+
+/* ---------- 페이지 번호 ---------- */
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.page-link {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+}
+
+.page-link:hover {
+  background: var(--color-bg);
+}
+
+.page-link:disabled {
+  background: none;
+  color: #a9aeb3;
+  cursor: default;
+}
+
+.page-item.active .page-link {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+
+/* ---------- 등록, 수정 폼 ---------- */
+
+.form {
+  max-width: 720px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 0 16px;
+}
+
+.required {
+  color: var(--color-error);
+}
+
+.form .actions {
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+
+/* ---------- 팝업 ---------- */
+
+.modal {
+  width: min(560px, calc(100vw - 32px));
+  max-height: 80vh;
+  padding: 20px;
+  border: 0;
+  border-radius: var(--radius-card);
+  color: inherit;
+}
+
+.modal::backdrop {
+  background: rgba(22, 24, 26, 0.45);
+}
+
+.modal-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.modal-tools .card-desc {
+  margin-left: auto;
+}
+
+
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

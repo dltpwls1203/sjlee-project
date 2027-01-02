@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!-- 로그인 후 모든 화면의 공통 메뉴. 관리 메뉴는 권한이 있는 사람에게만 보임 (AdminMenuAdvice) -->
+<aside class="sidebar" th:fragment="sidebar"
+       th:with="isHome=${currentUri != null and currentUri.endsWith('/members/home')},
+                userName=${#strings.isEmpty(session.LOGIN_MEMBER?.name) ? '회원' : session.LOGIN_MEMBER.name}">
+  <a class="logo" th:href="@{/members/home}">
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="1" y="1" width="26" height="26" rx="8"></rect>
+      <path d="M8 14.5l4 4 8-9"></path>
+    </svg>
+    축구 출석부
+  </a>
+
+  <div class="team">
+    <span class="team-mark" aria-hidden="true">KF</span>
+    <div>
+      <p class="team-name">KARIS FC</p>
+      <p class="team-size" id="teamSize">출석과 매치 기록</p>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="메뉴" th:classappend="${#lists.isEmpty(menus)} ? '' : 'nav-mobile'">
+    <a th:href="@{/members/home}" th:attr="aria-current=${isHome} ? 'page' : null">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+      대시보드
+    </a>
+    <th:block th:if="${isHome}">
+      <a class="nav-sub" href="#match">매치 성적</a>
+      <a class="nav-sub" href="#position">자리별 출전</a>
+      <a class="nav-sub" href="#attendance">출석 기록</a>
+      <a class="nav-sub" href="#ranking">출석 순위</a>
+    </th:block>
+
+    <th:block th:unless="${#lists.isEmpty(menus)}">
+      <p class="nav-title">관리</p>
+      <a th:each="menu : ${menus}" th:href="@{${menu.url}}"
+         th:attr="aria-current=${currentUri != null and currentUri.startsWith(menu.url)} ? 'page' : null">
+        <svg viewBox="0 0 24 24" aria-hidden="true" th:switch="${menu.name()}">
+          <path th:case="'MATCH'" d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20.5h8M9 18h6M7 6H4v1.5a3 3 0 0 0 3 3M17 6h3v1.5a3 3 0 0 1-3 3"></path>
+          <path th:case="'PLAYER'" d="M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0"></path>
+          <path th:case="'GROUND'" d="M3 5.5h18v13H3zM12 5.5v13M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"></path>
+          <path th:case="*" d="M12 3l7.5 3v5.5c0 4.5-3 7.5-7.5 9.5-4.5-2-7.5-5-7.5-9.5V6z"></path>
+        </svg>
+        <th:block th:text="${menu.title}">메뉴</th:block>
+      </a>
+    </th:block>
+  </nav>
+
+  <div class="account">
+    <span class="avatar" aria-hidden="true" th:text="${#strings.substring(userName, 0, 1)}"></span>
+    <div class="account-info">
+      <p class="account-name" th:text="${userName}"></p>
+      <p class="account-position" id="accountPosition" th:text="${#lists.isEmpty(menus)} ? '팀원' : '관리자'"></p>
+    </div>
+    <button class="btn-text" type="button" id="logoutButton">로그아웃</button>
+  </div>
+
+  <script th:src="@{/js/common/layout.js}" defer></script>
+</aside>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: assets('선수 상세')}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<div class="layout">
+
+  <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+  <main class="content">
+    <header class="admin-head">
+      <h1>선수 상세</h1>
+      <div class="actions">
+        <a class="btn btn-soft" id="listBtn" href="/admin/players">목록</a>
+        <button class="btn btn-primary" type="button" id="editBtn">수정</button>
+        <button class="btn btn-primary" type="button" id="saveBtn" hidden>저장</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <form class="form" id="playerForm" onsubmit="return false">
+        <input type="hidden" id="playerId" th:value="${playerId}">
+        <div class="form-grid">
+          <div class="field">
+            <label for="ourTeam">우리 팀</label>
+            <input class="input" type="text" id="ourTeam" value="카리스FC" disabled>
+          </div>
+          <div class="field">
+            <label for="name">선수 이름 <span class="required">*</span></label>
+            <input class="input" type="text" id="name" disabled>
+          </div>
+          <div class="field">
+            <label for="birthDate">생년월일</label>
+            <input class="input" type="date" id="birthDate" disabled>
+          </div>
+          <div class="field">
+            <label for="position">포지션</label>
+            <select class="input" id="position" disabled>
+              <option value="">선택 안 함</option>
+              <option value="FW">공격수 (FW)</option>
+              <option value="MF">미드필더 (MF)</option>
+              <option value="DF">수비수 (DF)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="backNumber">등번호</label>
+            <input class="input" type="number" id="backNumber" min="0" disabled>
+          </div>
+          <div class="field">
+            <label for="joinAt">가입일</label>
+            <input class="input" type="date" id="joinAt" aria-describedby="joinAtHint" disabled>
+            <p class="field-hint" id="joinAtHint">출석률은 이날부터 열린 경기로 계산해요. 비워 두면 첫 출석일과 등록일 중 빠른 날을 써요.</p>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script th:src="@{/js/player/admin/detail.js}"></script>
+</body>
+</html>

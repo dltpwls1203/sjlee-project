@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: assets('경기 상세')}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<div class="layout">
+
+  <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+  <main class="content">
+    <header class="admin-head">
+      <h1>경기 상세</h1>
+      <div class="actions">
+        <a class="btn btn-soft" id="listBtn" href="/admin/matches">목록</a>
+        <button class="btn btn-primary" type="button" id="editBtn">수정</button>
+        <button class="btn btn-primary" type="button" id="saveBtn" hidden>저장</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <form class="form" id="matchDetailForm" onsubmit="return false">
+        <div class="form-grid">
+          <div class="field">
+            <label for="matchAt">경기 일시 <span class="required">*</span></label>
+            <input class="input" type="datetime-local" id="matchAt" disabled>
+          </div>
+          <div class="field">
+            <label for="status">경기 상태 <span class="required">*</span></label>
+            <select class="input" id="status" disabled>
+              <option value="SCHEDULED">예정</option>
+              <option value="DONE">종료</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="groundId">구장</label>
+            <select class="input" id="groundId" disabled>
+              <option value="">선택 안 함</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="attendanceCount">출석 인원 수</label>
+            <div class="input-row">
+              <input class="input" type="text" id="attendanceCount" readonly>
+              <button class="btn btn-soft" type="button" id="attendanceBtn">명단 보기</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ourTeam">우리 팀</label>
+            <input class="input" type="text" id="ourTeam" value="카리스FC" disabled>
+          </div>
+          <div class="field">
+            <label for="opponentTeamId">상대 팀</label>
+            <select class="input" id="opponentTeamId" disabled>
+              <option value="">선택 안 함</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ourScore">우리팀 점수</label>
+            <input class="input" type="number" id="ourScore" min="0" disabled>
+          </div>
+          <div class="field">
+            <label for="opponentScore">상대팀 점수</label>
+            <input class="input" type="number" id="opponentScore" min="0" disabled>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<!-- 출석 명단 팝업 -->
+<dialog class="modal" id="attendanceModal" aria-labelledby="attendanceTitle">
+  <div class="card-head">
+    <h2 id="attendanceTitle">출석 인원 명단</h2>
+    <form method="dialog"><button class="btn-text" type="submit">닫기</button></form>
+  </div>
+  <div class="modal-tools">
+    <button class="btn btn-primary btn-small" type="button" onclick="updateAttendance('ATTEND')">참석</button>
+    <button class="btn btn-soft btn-small" type="button" onclick="updateAttendance('ABSENT')">불참</button>
+    <span class="card-desc">선택한 선수 일괄 변경</span>
+  </div>
+  <table class="table">
+    <thead>
+    <tr>
+      <th><input type="checkbox" id="checkAll" aria-label="전체 선택"></th>
+      <th>이름</th>
+      <th>상태</th>
+    </tr>
+    </thead>
+    <tbody id="attendanceTableBody"></tbody>
+  </table>
+</dialog>
+
+<!-- matchId 주입 -->
+<script th:inline="javascript">
+  const matchId = /*[[${matchId}]]*/ 0;
+</script>
+
+<script th:src="@{/js/match/admin/detail.js}"></script>
+</body>
+</html>

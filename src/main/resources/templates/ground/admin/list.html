@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: assets('구장 관리')}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<div class="layout">
+
+  <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+  <main class="content">
+    <header class="admin-head">
+      <h1>구장 관리</h1>
+      <a class="btn btn-primary" th:href="@{/admin/grounds/new}">구장 등록</a>
+    </header>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>번호</th>
+            <th>구장이름</th>
+            <th>위치</th>
+            <th>구장크기</th>
+            <th>경기형태</th>
+            <th>대여료</th>
+          </tr>
+          </thead>
+          <!-- JS 렌더링 영역 -->
+          <tbody id="groundTableBody">
+          <tr>
+            <td colspan="6" class="cell-center">로딩 중...</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul id="pagination" class="pagination"></ul>
+    </section>
+  </main>
+</div>
+
+<script th:src="@{/js/common/pagination.js}"></script>
+<script th:src="@{/js/ground/admin/list.js}"></script>
+</body>
+</html>

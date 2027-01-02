@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: assets('선수 등록')}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<div class="layout">
+
+  <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+  <main class="content">
+    <header class="admin-head">
+      <h1>선수 등록</h1>
+    </header>
+
+    <section class="card">
+      <form class="form" id="playerForm" onsubmit="return false">
+        <input type="hidden" id="teamId" value="1">
+        <div class="form-grid">
+          <div class="field">
+            <label for="ourTeam">우리 팀</label>
+            <input class="input" type="text" id="ourTeam" value="카리스FC" disabled>
+          </div>
+          <div class="field">
+            <label for="name">선수 이름 <span class="required">*</span></label>
+            <input class="input" type="text" id="name">
+          </div>
+          <div class="field">
+            <label for="birthDate">생년월일</label>
+            <input class="input" type="date" id="birthDate">
+          </div>
+          <div class="field">
+            <label for="position">포지션 <span class="required">*</span></label>
+            <select class="input" id="position">
+              <option value="">선택 안 함</option>
+              <option value="FW">공격수 (FW)</option>
+              <option value="MF">미드필더 (MF)</option>
+              <option value="DF">수비수 (DF)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="backNumber">등번호</label>
+            <input class="input" type="number" id="backNumber" min="0">
+          </div>
+          <div class="field">
+            <label for="joinAt">가입일</label>
+            <input class="input" type="date" id="joinAt" aria-describedby="joinAtHint">
+            <p class="field-hint" id="joinAtHint">출석률은 이날부터 열린 경기로 계산해요. 비워 두면 첫 출석일과 등록일 중 빠른 날을 써요.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-soft" th:href="@{/admin/players}">취소</a>
+          <button class="btn btn-primary" type="button" id="btnSave">저장</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script th:src="@{/js/player/admin/form.js}"></script>
+</body>
+</html>

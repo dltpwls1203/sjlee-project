@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: assets('경기 관리')}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<div class="layout">
+
+  <aside th:replace="~{layout/sidebar :: sidebar}"></aside>
+
+  <main class="content">
+    <header class="admin-head">
+      <h1>경기 관리</h1>
+      <a class="btn btn-primary" th:href="@{/admin/matches/new}">경기 등록</a>
+    </header>
+
+    <section class="card">
+      <form class="filter" id="searchForm">
+          <div class="field">
+            <label for="matchYear">연도</label>
+            <input class="input" type="number" id="matchYear" min="2000" max="2099" placeholder="전체">
+          </div>
+          <div class="field">
+            <label for="matchMonth">경기일</label>
+            <input class="input" type="month" id="matchMonth">
+          </div>
+          <div class="field">
+            <label for="opponentName">상대팀</label>
+            <input class="input" type="text" id="opponentName">
+          </div>
+          <div class="field">
+            <label for="result">결과</label>
+            <select class="input" id="result">
+              <option value="">전체</option>
+              <option value="WIN">승</option>
+              <option value="DRAW">무</option>
+              <option value="LOSE">패</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="matchType">경기 타입</label>
+            <select class="input" id="matchType">
+              <option value="">전체</option>
+              <option value="EXTERNAL">시합</option>
+              <option value="INTERNAL">자체전</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="groundName">경기장</label>
+            <input class="input" type="text" id="groundName">
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">검색</button>
+            <button class="btn btn-soft" type="button" id="btnReset">초기화</button>
+          </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>번호</th>
+            <th>경기일</th>
+            <th>경기장소</th>
+            <th>상대팀</th>
+            <th>결과 (스코어)</th>
+            <th>상태</th>
+            <th>참석자 수</th>
+            <th>관리</th>
+          </tr>
+          </thead>
+          <!-- JS 렌더링 영역 -->
+          <tbody id="matchTableBody">
+          <tr>
+            <td colspan="8" class="cell-center">로딩 중...</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul id="pagination" class="pagination"></ul>
+    </section>
+  </main>
+</div>
+
+<script th:src="@{/js/common/pagination.js}"></script>
+<script th:src="@{/js/match/admin/list.js}"></script>
+</body>
+</html>
